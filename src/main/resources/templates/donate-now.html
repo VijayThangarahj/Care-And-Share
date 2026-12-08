@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Donate Now - DonateHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --secondary: #6c757d;
+            --success: #198754;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --gradient-primary: linear-gradient(135deg, #0d6efd, #38BA86);
+        }
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: var(--gradient-primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: white !important;
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+        }
+        .hero-section {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+        }
+        .donation-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-top: -30px; /* Pulls up over the hero */
+            border: none;
+        }
+        h2 {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .btn-submit {
+            background: var(--gradient-primary);
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            border: none;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+            color: white;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+            color: white;
+        }
+        .form-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        .form-control, .form-select {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 40px 0;
+            margin-top: 60px;
+            text-align: center;
+        }
+        /* Notification Alert */
+        #notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1050;
+            display: none;
+            min-width: 300px;
+        }
+        /* Image Upload Styles */
+        .upload-area {
+            border: 3px dashed #dee2e6;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+        .upload-area:hover {
+            border-color: var(--primary);
+            background-color: #eef5ff;
+        }
+        .upload-icon {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        .upload-text {
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .image-preview {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            aspect-ratio: 1/1;
+        }
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .image-preview .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .image-preview .main-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: var(--success);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .image-info {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .image-counter {
+            font-weight: 600;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-heart-fill me-2"></i>DonateHub
+        </a>
+        <div class="navbar-nav ms-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="/dashboard">Dashboard</a>
+            </li>
+        </div>
+    </div>
+</nav>
+
+<section class="hero-section">
+    <div class="container">
+        <h1>Donate Your Items</h1>
+        <p class="lead">Your contribution makes a world of difference.</p>
+    </div>
+</section>
+
+<div id="notification" class="alert alert-dismissible fade show" role="alert">
+    <span id="notificationMessage"></span>
+    <button type="button" class="btn-close" onclick="hideNotification()"></button>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="donation-card">
+                <h2><i class="bi bi-gift-fill me-2"></i> New Donation Form</h2>
+
+                <form id="donationForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="itemType" class="form-label">Category *</label>
+                            <select class="form-select" id="itemType" required>
+                                <option value="">-- Select Category --</option>
+                                <option value="Clothes">Clothes</option>
+                                <option value="Books">Books</option>
+                                <option value="Toys">Toys</option>
+                                <option value="Stationary">Stationary</option>
+                                <!--                                <option value="Furniture">Furniture</option>-->
+                                <!--                                <option value="Other">Other</option>-->
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="itemName" class="form-label">Item Name *</label>
+                            <input type="text" class="form-control" id="itemName" placeholder="e.g., 'Winter Jacket' or 'Sci-Fi Novels'" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="number" class="form-control" id="quantity" value="1" min="1" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="itemCondition" class="form-label">Condition *</label>
+                            <select class="form-select" id="itemCondition" required>
+                                <option value="">-- Select Condition --</option>
+                                <option value="New">New</option>
+                                <option value="Like New">Like New</option>
+                                <option value="Good">Good (Used, functional)</option>
+                                <option value="Fair">Fair (Used, visible wear)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="pickupAddress" class="form-label">Pickup Address *</label>
+                        <input type="text" class="form-control" id="pickupAddress" placeholder="123 Main St, City, State" required>
+                    </div>
+
+                    <!-- Multiple Image Upload Section -->
+                    <div class="mb-4">
+                        <label class="form-label">Product Images *</label>
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-icon">
+                                <i class="bi bi-cloud-arrow-up"></i>
+                            </div>
+                            <h5>Upload up to 12 photos</h5>
+                            <p class="upload-text">First image will be used as the main display</p>
+                            <button type="button" class="btn btn-primary mt-2" id="addPhotoBtn">
+                                <i class="bi bi-plus-circle me-1"></i> Add Photo
+                            </button>
+                            <p class="upload-text mt-3">
+                                <small>Supported formats: JPG, PNG, GIF. Max file size: 5MB each.</small>
+                            </p>
+                        </div>
+
+                        <div class="image-info">
+                            <span class="image-counter">0</span> of 12 photos uploaded
+                        </div>
+
+                        <div class="image-preview-container" id="imagePreviewContainer">
+                            <!-- Image previews will be added here dynamically -->
+                        </div>
+
+                        <input type="file" class="form-control d-none" id="imageFileInput" multiple accept="image/jpeg,image/png,image/gif" />
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn-submit" id="submitButton">
+                            <i class="bi bi-send-check me-2"></i> Submit Donation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p>&copy; 2025 Care & Share. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const form = document.getElementById("donationForm");
+    const submitButton = document.getElementById("submitButton");
+    const notification = document.getElementById("notification");
+    const notificationMessage = document.getElementById("notificationMessage");
+    const uploadArea = document.getElementById("uploadArea");
+    const addPhotoBtn = document.getElementById("addPhotoBtn");
+    const imageFileInput = document.getElementById("imageFileInput");
+    const imagePreviewContainer = document.getElementById("imagePreviewContainer");
+    const imageCounter = document.querySelector(".image-counter");
+
+    let uploadedImages = [];
+    const MAX_IMAGES = 12;
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
+
+    function showNotification(message, type = 'success') {
+        notification.className = `alert alert-${type} alert-dismissible fade show`;
+        notificationMessage.textContent = message;
+        notification.style.display = 'block';
+        setTimeout(hideNotification, 5000);
+    }
+
+    function hideNotification() {
+        notification.style.display = 'none';
+    }
+
+    function updateImageCounter() {
+        imageCounter.textContent = uploadedImages.length;
+        if (uploadedImages.length >= MAX_IMAGES) {
+            addPhotoBtn.disabled = true;
+            addPhotoBtn.textContent = 'Maximum 12 photos reached';
+        } else {
+            addPhotoBtn.disabled = false;
+            addPhotoBtn.innerHTML = '<i class="bi bi-plus-circle me-1"></i> Add Photo';
+        }
+    }
+
+    function validateImageFile(file) {
+        const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+
+        if (!validTypes.includes(file.type)) {
+            showNotification('❌ Invalid file type. Please upload JPG, PNG, or GIF images only.', 'danger');
+            return false;
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+            showNotification(`❌ File size exceeds 5MB limit: ${(file.size / (1024*1024)).toFixed(2)}MB`, 'danger');
+            return false;
+        }
+
+        if (uploadedImages.length >= MAX_IMAGES) {
+            showNotification(`❌ Maximum ${MAX_IMAGES} images allowed`, 'danger');
+            return false;
+        }
+
+        return true;
+    }
+
+    function createImagePreview(file, index) {
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            const previewDiv = document.createElement('div');
+            previewDiv.className = 'image-preview';
+            previewDiv.dataset.index = index;
+
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.alt = `Preview ${index + 1}`;
+
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-btn';
+            removeBtn.innerHTML = '<i class="bi bi-x"></i>';
+            removeBtn.onclick = () => removeImage(index);
+
+            const mainBadge = document.createElement('div');
+            mainBadge.className = 'main-badge';
+            mainBadge.textContent = index === 0 ? 'Main' : '';
+
+            previewDiv.appendChild(img);
+            previewDiv.appendChild(removeBtn);
+            previewDiv.appendChild(mainBadge);
+
+            // Make image draggable for reordering
+            previewDiv.draggable = true;
+            previewDiv.addEventListener('dragstart', handleDragStart);
+            previewDiv.addEventListener('dragover', handleDragOver);
+            previewDiv.addEventListener('drop', handleDrop);
+            previewDiv.addEventListener('dragend', handleDragEnd);
+
+            imagePreviewContainer.appendChild(previewDiv);
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+    function handleDragStart(e) {
+        e.dataTransfer.setData('text/plain', e.target.dataset.index);
+        e.target.style.opacity = '0.5';
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        const fromIndex = parseInt(e.dataTransfer.getData('text/plain'));
+        const toElement = e.target.closest('.image-preview');
+
+        if (toElement) {
+            const toIndex = parseInt(toElement.dataset.index);
+
+            if (fromIndex !== toIndex) {
+                // Reorder the array
+                const [movedImage] = uploadedImages.splice(fromIndex, 1);
+                uploadedImages.splice(toIndex, 0, movedImage);
+
+                // Update previews
+                renderImagePreviews();
+            }
+        }
+    }
+
+    function handleDragEnd(e) {
+        e.target.style.opacity = '1';
+    }
+
+    function renderImagePreviews() {
+        imagePreviewContainer.innerHTML = '';
+        uploadedImages.forEach((file, index) => {
+            createImagePreview(file, index);
+        });
+        updateImageCounter();
+    }
+
+    function removeImage(index) {
+        uploadedImages.splice(index, 1);
+        renderImagePreviews();
+        showNotification('Image removed', 'info');
+    }
+
+    function addImages(files) {
+        const validFiles = Array.from(files).filter(file => validateImageFile(file));
+
+        if (validFiles.length === 0) return;
+
+        // Check if adding these files would exceed the limit
+        const availableSlots = MAX_IMAGES - uploadedImages.length;
+        const filesToAdd = validFiles.slice(0, availableSlots);
+
+        if (filesToAdd.length < validFiles.length) {
+            showNotification(`Added ${filesToAdd.length} images (maximum ${MAX_IMAGES} allowed)`, 'warning');
+        }
+
+        uploadedImages.push(...filesToAdd);
+        renderImagePreviews();
+
+        if (filesToAdd.length > 0) {
+            showNotification(`Added ${filesToAdd.length} image(s) successfully`, 'success');
+        }
+    }
+
+    // Event Listeners for Image Upload
+    uploadArea.addEventListener('click', () => imageFileInput.click());
+    addPhotoBtn.addEventListener('click', () => imageFileInput.click());
+
+    imageFileInput.addEventListener('change', (e) => {
+        addImages(e.target.files);
+        imageFileInput.value = ''; // Reset input
+    });
+
+    // Drag and drop functionality
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = 'var(--primary)';
+        uploadArea.style.backgroundColor = '#eef5ff';
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.style.borderColor = '#dee2e6';
+        uploadArea.style.backgroundColor = '#f8f9fa';
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#dee2e6';
+        uploadArea.style.backgroundColor = '#f8f9fa';
+
+        const files = e.dataTransfer.files;
+        addImages(files);
+    });
+
+    // Form Submission
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+            showNotification('You must be logged in to donate.', 'danger');
+            setTimeout(() => window.location.href = '/login', 2000);
+            return;
+        }
+
+        // Validate images
+        if (uploadedImages.length === 0) {
+            showNotification('Please upload at least one image of the item.', 'danger');
+            return;
+        }
+
+        // Disable button to prevent double submit
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+
+        // Create FormData
+        const formData = new FormData();
+        formData.append("itemType", document.getElementById("itemType").value);
+        formData.append("itemName", document.getElementById("itemName").value);
+        formData.append("quantity", document.getElementById("quantity").value);
+        formData.append("itemCondition", document.getElementById("itemCondition").value);
+        formData.append("pickupAddress", document.getElementById("pickupAddress").value);
+
+        // Append all images with parameter name "imageFiles"
+        uploadedImages.forEach((file, index) => {
+            formData.append("imageFiles", file); // Same parameter name for all files
+        });
+
+        try {
+            const response = await fetch("http://localhost:8080/api/donate/add", {
+                method: "POST",
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                    // NO Content-Type header for FormData
+                },
+                body: formData
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                showNotification("✅ Donation Submitted Successfully! It is now pending admin approval.", 'success');
+                form.reset();
+                uploadedImages = [];
+                renderImagePreviews();
+                setTimeout(() => window.location.href = '/dashboard', 2000);
+            } else {
+                const errorText = await response.text();
+                showNotification(`❌ Error: ${errorText}`, 'danger');
+            }
+        } catch (error) {
+            console.error("Submission error:", error);
+            showNotification("❌ Network error. Please try again.", 'danger');
+        } finally {
+            // Re-enable button
+            submitButton.disabled = false;
+            submitButton.innerHTML = '<i class="bi bi-send-check me-2"></i> Submit Donation';
+        }
+    });
+
+    // Initialize
+    updateImageCounter();
+</script>
+
+</body>
+</html>

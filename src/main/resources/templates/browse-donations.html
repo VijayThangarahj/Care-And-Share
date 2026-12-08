@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browse Donations - Care & Share</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-color: #00A0E3;
+            --secondary-color: #000000;
+            --text-dark: #1E293B;
+            --donate-color: #198754;
+            --bg-light: #f8fafc;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            padding-top: 80px;
+        }
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            z-index: 1050;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            font-size: 1.6rem;
+        }
+        .nav-link { color: var(--text-dark) !important; font-weight: 500; margin-left: 1rem; }
+
+        .page-header {
+            background: linear-gradient(135deg, #198754, #20c997);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .item-card {
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--donate-color);
+            height: 100%;
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Image Carousel Styles */
+        .image-carousel-container {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+            background-color: #f8f9fa;
+        }
+
+        .image-carousel {
+            display: flex;
+            transition: transform 0.5s ease;
+            height: 100%;
+        }
+
+        .carousel-image {
+            flex: 0 0 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .item-card:hover .carousel-nav {
+            opacity: 1;
+        }
+
+        .carousel-prev {
+            left: 10px;
+        }
+
+        .carousel-next {
+            right: 10px;
+        }
+
+        .carousel-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            border: none;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .carousel-dot.active {
+            background: white;
+        }
+
+        .image-counter {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            height: 3rem;
+            overflow: hidden;
+        }
+        .donor-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .donor-avatar {
+            width: 30px;
+            height: 30px;
+            background: var(--donate-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 0.8rem;
+        }
+        .btn-request {
+            background: var(--donate-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        .btn-request:hover {
+            background: #146c43;
+            color: white;
+        }
+
+        .btn-view-details {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        .btn-view-details:hover {
+            background: #0088cc;
+            color: white;
+        }
+
+        /* Notification */
+        .notification-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        /* Details Modal Styles */
+        .modal-image-carousel {
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .modal-carousel-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #f8f9fa;
+        }
+
+        .modal-carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .modal-carousel-prev {
+            left: 15px;
+        }
+
+        .modal-carousel-next {
+            right: 15px;
+        }
+
+        .modal-image-thumbnails {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .modal-thumbnail {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border 0.3s;
+        }
+
+        .modal-thumbnail.active {
+            border: 2px solid var(--donate-color);
+        }
+
+        .donor-details {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .product-details {
+            margin: 15px 0;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        /* Modal Image Preview Styles */
+        #modalItemImagePreview {
+            background-color: #f8f9fa;
+            transition: transform 0.3s ease;
+        }
+
+        #modalItemImagePreview:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+<div class="notification-container" id="notificationContainer"></div>
+
+<nav class="navbar navbar-expand-lg navbar-light navbar-custom fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <span style="font-weight: 300;">CARE</span> <strong>&</strong> <span style="font-weight: 300;">SHARE</span>
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/donate">Back</a>
+            <a class="nav-link" href="/dashboard">Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<div class="page-header">
+    <div class="container">
+        <h1>Available Donations</h1>
+        <p class="lead">Browse items donated by our generous community members.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="filter-section">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Filter by Category:</label>
+                <select class="form-select" id="categoryFilter" onchange="loadDonations()">
+                    <option value="all">All Categories</option>
+                    <option value="Clothes">Clothes</option>
+                    <option value="Books">Books</option>
+                    <option value="Toys">Toys</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Furniture">Furniture</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-8 text-md-end mt-3 mt-md-0">
+                <span class="badge bg-secondary p-2 fs-6" id="itemCount">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4" id="donationGrid">
+        <div class="col-12 text-center p-5">
+            <div class="spinner-border text-success" role="status"></div>
+            <p class="mt-3">Loading donations...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Updated Request Modal -->
+<div class="modal fade" id="requestModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fa-solid fa-hand-holding-heart me-2"></i>Request Donation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>You are requesting the following item:</p>
+
+                <!-- Product Details Section -->
+                <div class="card mb-4 border-success">
+                    <div class="card-header bg-success bg-opacity-10 text-success fw-bold">
+                        <i class="fa-solid fa-box me-2"></i>Product Details
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 id="modalItemName" class="text-success fw-bold mb-3"></h5>
+                                <div class="row">
+                                    <div class="col-6 mb-2">
+                                        <small class="text-muted d-block">Category</small>
+                                        <strong id="modalItemCategory" class="text-dark"></strong>
+                                    </div>
+                                    <div class="col-6 mb-2">
+                                        <small class="text-muted d-block">Condition</small>
+                                        <strong id="modalItemCondition" class="text-dark"></strong>
+                                    </div>
+                                    <div class="col-6 mb-2">
+                                        <small class="text-muted d-block">Quantity</small>
+                                        <strong id="modalItemQuantity" class="text-dark"></strong>
+                                    </div>
+                                    <div class="col-6 mb-2">
+                                        <small class="text-muted d-block">Pickup Address</small>
+                                        <strong id="modalItemAddress" class="text-dark"></strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div id="modalItemImagePreview" class="border rounded p-2" style="height: 120px; overflow: hidden;">
+                                    <img id="modalItemImage" src="" alt="Item Image" class="img-fluid h-100" style="object-fit: cover;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Donor Details Section -->
+                <div class="card mb-4 border-primary">
+                    <div class="card-header bg-primary bg-opacity-10 text-primary fw-bold">
+                        <i class="fa-solid fa-user me-2"></i>Donor Information
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted d-block">Donor Name</small>
+                                <strong id="modalDonorName" class="text-dark"></strong>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted d-block">Contact Email</small>
+                                <strong id="modalDonorEmail" class="text-dark"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description Text Box (Mandatory) -->
+                <div class="mb-4">
+                    <label for="requestDescription" class="form-label fw-bold">
+                        <i class="fa-solid fa-comment me-1"></i>Request Description *
+                        <span class="text-muted small fw-normal">(Please explain why you need this item)</span>
+                    </label>
+                    <textarea
+                            class="form-control"
+                            id="requestDescription"
+                            rows="4"
+                            placeholder="Please describe why you need this item, how it will help you, and any other relevant information..."
+                            required
+                    ></textarea>
+                    <div class="form-text">This description will help the administrator understand your needs better.</div>
+                    <div id="descriptionError" class="text-danger small mt-1" style="display: none;">
+                        <i class="fa-solid fa-exclamation-circle me-1"></i>Please provide a description before submitting.
+                    </div>
+                </div>
+
+                <p class="small text-muted mb-0">
+                    <i class="fa-solid fa-info-circle me-1"></i>
+                    By confirming, a request will be sent to the administrator.
+                    If approved, you will receive the donor's pickup details via email.
+                </p>
+
+                <input type="hidden" id="modalItemId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitRequest()">
+                    <i class="fa-solid fa-paper-plane me-1"></i>Submit Request
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fa-solid fa-info-circle me-2"></i>Product Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- Image Carousel in Modal -->
+                        <div class="modal-image-carousel" id="modalImageCarousel">
+                            <!-- Main image will be inserted here -->
+                        </div>
+                        <div class="modal-image-thumbnails" id="modalThumbnails">
+                            <!-- Thumbnails will be inserted here -->
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4 id="detailItemName" class="fw-bold mb-3"></h4>
+
+                        <div class="product-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Category:</span>
+                                <span class="detail-value" id="detailCategory"></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Condition:</span>
+                                <span class="detail-value" id="detailCondition"></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Quantity:</span>
+                                <span class="detail-value" id="detailQuantity"></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Pickup Address:</span>
+                                <span class="detail-value" id="detailAddress"></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Listed Date:</span>
+                                <span class="detail-value" id="detailDate"></span>
+                            </div>
+                        </div>
+
+                        <div class="donor-details">
+                            <h6 class="fw-bold mb-3">Donor Information</h6>
+                            <div class="detail-item">
+                                <span class="detail-label">Name:</span>
+                                <span class="detail-value" id="detailDonorName"></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value" id="detailDonorEmail"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" onclick="requestFromDetails()">Request This Item</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+    const token = localStorage.getItem('jwtToken');
+    let requestModal, detailsModal;
+    let currentItemForRequest = null;
+    let currentModalImageIndex = 0;
+    let currentModalImages = [];
+    let autoSlideIntervals = {}; // Store interval IDs for each carousel
+
+    document.addEventListener('DOMContentLoaded', () => {
+        requestModal = new bootstrap.Modal(document.getElementById('requestModal'));
+        detailsModal = new bootstrap.Modal(document.getElementById('detailsModal'));
+        loadDonations();
+    });
+
+    function showNotification(message, type = 'success') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type} alert-dismissible fade show`;
+        notification.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+        container.appendChild(notification);
+        setTimeout(() => notification.remove(), 4000);
+    }
+
+    // Carousel functions
+    function initCarousel(carouselId, images) {
+        const container = document.getElementById(carouselId);
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        // Create carousel wrapper
+        const carousel = document.createElement('div');
+        carousel.className = 'image-carousel';
+        carousel.id = `${carouselId}-carousel`;
+
+        // Add images
+        images.forEach((img, index) => {
+            const imgElement = document.createElement('img');
+            imgElement.className = 'carousel-image';
+            imgElement.src = img || 'https://via.placeholder.com/300x200?text=No+Image';
+            imgElement.alt = `Image ${index + 1}`;
+            carousel.appendChild(imgElement);
+        });
+
+        container.appendChild(carousel);
+
+        // Add navigation arrows if more than 1 image
+        if (images.length > 1) {
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'carousel-nav carousel-prev';
+            prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            prevBtn.onclick = () => {
+                navigateCarousel(carouselId, -1);
+                resetAutoSlide(carouselId, images); // Reset timer on manual navigation
+            };
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'carousel-nav carousel-next';
+            nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            nextBtn.onclick = () => {
+                navigateCarousel(carouselId, 1);
+                resetAutoSlide(carouselId, images); // Reset timer on manual navigation
+            };
+
+            container.appendChild(prevBtn);
+            container.appendChild(nextBtn);
+
+            // Add dots
+            const dotsContainer = document.createElement('div');
+            dotsContainer.className = 'carousel-dots';
+            dotsContainer.id = `${carouselId}-dots`;
+
+            images.forEach((_, index) => {
+                const dot = document.createElement('button');
+                dot.className = `carousel-dot ${index === 0 ? 'active' : ''}`;
+                dot.onclick = () => {
+                    jumpToImage(carouselId, index);
+                    resetAutoSlide(carouselId, images); // Reset timer on manual navigation
+                };
+                dotsContainer.appendChild(dot);
+            });
+
+            container.appendChild(dotsContainer);
+
+            // Add image counter
+            const counter = document.createElement('div');
+            counter.className = 'image-counter';
+            counter.textContent = `1 / ${images.length}`;
+            counter.id = `${carouselId}-counter`;
+            container.appendChild(counter);
+
+            // Start auto-slide if more than 1 image
+            startAutoSlide(carouselId, images);
+        }
+    }
+
+    // Auto-slide functionality (5 seconds interval)
+    function startAutoSlide(carouselId, images) {
+        if (images.length <= 1) return;
+
+        // Clear any existing interval
+        if (autoSlideIntervals[carouselId]) {
+            clearInterval(autoSlideIntervals[carouselId]);
+        }
+
+        let currentIndex = 0;
+        autoSlideIntervals[carouselId] = setInterval(() => {
+            currentIndex = (currentIndex + 1) % images.length;
+            jumpToImage(carouselId, currentIndex);
+        }, 5000); // Change every 5 seconds (5000 milliseconds)
+
+        // Pause on hover
+        const container = document.getElementById(carouselId);
+        container.addEventListener('mouseenter', () => {
+            clearInterval(autoSlideIntervals[carouselId]);
+        });
+
+        // Resume when mouse leaves
+        container.addEventListener('mouseleave', () => {
+            if (autoSlideIntervals[carouselId]) {
+                clearInterval(autoSlideIntervals[carouselId]);
+            }
+            let newIndex = currentIndex;
+            autoSlideIntervals[carouselId] = setInterval(() => {
+                newIndex = (newIndex + 1) % images.length;
+                jumpToImage(carouselId, newIndex);
+                currentIndex = newIndex;
+            }, 5000);
+        });
+    }
+
+    // Reset auto-slide timer (when user interacts manually)
+    function resetAutoSlide(carouselId, images) {
+        if (images.length <= 1) return;
+
+        // Clear existing interval
+        if (autoSlideIntervals[carouselId]) {
+            clearInterval(autoSlideIntervals[carouselId]);
+        }
+
+        // Start new interval
+        const container = document.getElementById(carouselId);
+        const carousel = document.getElementById(`${carouselId}-carousel`);
+        if (!carousel) return;
+
+        const currentIndex = Math.round(-carousel.style.transform.replace('translateX(', '').replace('%)', '') / 100) || 0;
+        let newIndex = currentIndex;
+
+        autoSlideIntervals[carouselId] = setInterval(() => {
+            newIndex = (newIndex + 1) % images.length;
+            jumpToImage(carouselId, newIndex);
+        }, 5000);
+    }
+
+    function navigateCarousel(carouselId, direction) {
+        const carousel = document.getElementById(`${carouselId}-carousel`);
+        const dots = document.querySelectorAll(`#${carouselId}-dots .carousel-dot`);
+        const counter = document.getElementById(`${carouselId}-counter`);
+
+        if (!carousel) return;
+
+        const images = carousel.children;
+        const totalImages = images.length;
+        const currentIndex = Math.round(-carousel.style.transform.replace('translateX(', '').replace('%)', '') / 100) || 0;
+        let newIndex = (currentIndex + direction + totalImages) % totalImages;
+
+        carousel.style.transform = `translateX(-${newIndex * 100}%)`;
+
+        // Update dots
+        dots.forEach((dot, index) => {
+            dot.classList.toggle('active', index === newIndex);
+        });
+
+        // Update counter
+        if (counter) {
+            counter.textContent = `${newIndex + 1} / ${totalImages}`;
+        }
+    }
+
+    function jumpToImage(carouselId, index) {
+        const carousel = document.getElementById(`${carouselId}-carousel`);
+        const dots = document.querySelectorAll(`#${carouselId}-dots .carousel-dot`);
+        const counter = document.getElementById(`${carouselId}-counter`);
+
+        if (!carousel) return;
+
+        carousel.style.transform = `translateX(-${index * 100}%)`;
+
+        // Update dots
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+
+        // Update counter
+        if (counter) {
+            counter.textContent = `${index + 1} / ${dots.length}`;
+        }
+    }
+
+    // Modal carousel functions (NO auto-slide in modal)
+    function initModalCarousel(images) {
+        currentModalImages = images;
+        currentModalImageIndex = 0;
+
+        const container = document.getElementById('modalImageCarousel');
+        const thumbnails = document.getElementById('modalThumbnails');
+
+        container.innerHTML = '';
+        thumbnails.innerHTML = '';
+
+        // Create main image
+        const imgElement = document.createElement('img');
+        imgElement.className = 'modal-carousel-image';
+        imgElement.id = 'modalMainImage';
+        imgElement.src = images[0] || 'https://via.placeholder.com/500x300?text=No+Image';
+        imgElement.alt = 'Product Image';
+        container.appendChild(imgElement);
+
+        // Add navigation arrows if more than 1 image
+        if (images.length > 1) {
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'modal-carousel-nav modal-carousel-prev';
+            prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            prevBtn.onclick = () => navigateModalCarousel(-1);
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'modal-carousel-nav modal-carousel-next';
+            nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            nextBtn.onclick = () => navigateModalCarousel(1);
+
+            container.appendChild(prevBtn);
+            container.appendChild(nextBtn);
+        }
+
+        // Create thumbnails
+        images.forEach((img, index) => {
+            const thumbnail = document.createElement('img');
+            thumbnail.className = `modal-thumbnail ${index === 0 ? 'active' : ''}`;
+            thumbnail.src = img || 'https://via.placeholder.com/80x60?text=No+Image';
+            thumbnail.alt = `Thumbnail ${index + 1}`;
+            thumbnail.onclick = () => {
+                currentModalImageIndex = index;
+                updateModalCarousel();
+            };
+            thumbnails.appendChild(thumbnail);
+        });
+    }
+
+    function navigateModalCarousel(direction) {
+        const totalImages = currentModalImages.length;
+        currentModalImageIndex = (currentModalImageIndex + direction + totalImages) % totalImages;
+        updateModalCarousel();
+    }
+
+    function updateModalCarousel() {
+        const mainImage = document.getElementById('modalMainImage');
+        const thumbnails = document.querySelectorAll('.modal-thumbnail');
+
+        if (mainImage && currentModalImages[currentModalImageIndex]) {
+            mainImage.src = currentModalImages[currentModalImageIndex];
+        }
+
+        thumbnails.forEach((thumb, index) => {
+            thumb.classList.toggle('active', index === currentModalImageIndex);
+        });
+    }
+
+    async function loadDonations() {
+        const grid = document.getElementById('donationGrid');
+        const type = document.getElementById('categoryFilter').value;
+        const countBadge = document.getElementById('itemCount');
+
+        let url = '/api/donate/available';
+        if (type !== 'all') {
+            url += `?type=${type}`;
+        }
+
+        try {
+            const res = await fetch(url, {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!res.ok) throw new Error("Failed to load donations");
+            const items = await res.json();
+
+            countBadge.textContent = `${items.length} Items Found`;
+
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5 text-muted">
+                        <i class="fa-solid fa-box-open fa-3x mb-3"></i>
+                        <p>No available donations found in this category.</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(item => {
+                // Get donor name safely
+                const donorName = item.donor ? `${item.donor.firstName} ${item.donor.lastName || ''}` : 'Anonymous';
+                const donorInitial = donorName.charAt(0).toUpperCase();
+
+                // Get images - fallback to mainImageUrl or imageUrl if imageUrls is empty
+                const images = item.imageUrls && item.imageUrls.length > 0
+                    ? item.imageUrls
+                    : (item.mainImageUrl ? [item.mainImageUrl] : (item.imageUrl ? [item.imageUrl] : []));
+
+                const carouselId = `carousel-${item.id}`;
+
+                return `
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card item-card">
+                        <div class="image-carousel-container" id="${carouselId}">
+                            <!-- Carousel will be initialized by JavaScript -->
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">${item.itemName}</h5>
+
+                            <div class="donor-info">
+                                <div class="donor-avatar">${donorInitial}</div>
+                                <div>
+                                    <small class="text-muted d-block">Donated by</small>
+                                    <strong>${donorName}</strong>
+                                </div>
+                            </div>
+
+                            <p class="card-text small text-muted">
+                                <strong>Category:</strong> ${item.itemType}<br>
+                                <strong>Condition:</strong> ${item.itemCondition}<br>
+                                <strong>Quantity:</strong> ${item.quantity}
+                            </p>
+
+                            <button class="btn btn-view-details"
+                                onclick="viewDetails(${item.id})">
+                                <i class="fa-solid fa-eye me-1"></i> View Details
+                            </button>
+
+                            <button class="btn btn-request"
+                                onclick="openRequestModal(${item.id}, '${item.itemName.replace(/'/g, "\\'")}', '${donorName.replace(/'/g, "\\'")}')">
+                                <i class="fa-solid fa-hand-holding-heart me-1"></i> Request
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Initialize carousels after DOM is updated
+            items.forEach(item => {
+                const images = item.imageUrls && item.imageUrls.length > 0
+                    ? item.imageUrls
+                    : (item.mainImageUrl ? [item.mainImageUrl] : (item.imageUrl ? [item.imageUrl] : []));
+                initCarousel(`carousel-${item.id}`, images);
+            });
+
+        } catch (err) {
+            console.error(err);
+            grid.innerHTML = `<div class="col-12 text-center text-danger p-5">Error loading donations. Please check your connection.</div>`;
+        }
+    }
+
+    // Updated openRequestModal function with more details
+    async function openRequestModal(id, name, donor) {
+        if (!token) {
+            showNotification("Please login to request items", "warning");
+            setTimeout(() => window.location.href = '/login', 1500);
+            return;
+        }
+
+        try {
+            // Fetch complete item details for the modal
+            const res = await fetch(`/api/donate/${id}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!res.ok) throw new Error("Failed to load item details");
+            const item = await res.json();
+
+            // Store item for request
+            currentItemForRequest = item;
+
+            // Get donor info
+            const donorName = item.donor ? `${item.donor.firstName} ${item.donor.lastName || ''}` : 'Anonymous';
+            const donorEmail = item.donor ? item.donor.email : 'Not available';
+
+            // Get first image for preview
+            const firstImage = item.imageUrls && item.imageUrls.length > 0
+                ? item.imageUrls[0]
+                : (item.mainImageUrl || item.imageUrl || 'https://via.placeholder.com/300x200?text=No+Image');
+
+            // Populate modal fields
+            document.getElementById('modalItemId').value = id;
+            document.getElementById('modalItemName').textContent = item.itemName;
+            document.getElementById('modalItemCategory').textContent = item.itemType;
+            document.getElementById('modalItemCondition').textContent = item.itemCondition;
+            document.getElementById('modalItemQuantity').textContent = item.quantity;
+            document.getElementById('modalItemAddress').textContent = item.pickupAddress || 'Not specified';
+            document.getElementById('modalDonorName').textContent = donorName;
+            document.getElementById('modalDonorEmail').textContent = donorEmail;
+
+            // Set image preview
+            const imgElement = document.getElementById('modalItemImage');
+            if (imgElement) {
+                imgElement.src = firstImage;
+                imgElement.alt = item.itemName;
+            }
+
+            // Reset description field and error
+            document.getElementById('requestDescription').value = '';
+            document.getElementById('descriptionError').style.display = 'none';
+
+            // Show modal
+            requestModal.show();
+
+        } catch (err) {
+            console.error(err);
+            showNotification("Failed to load item details", "danger");
+        }
+    }
+
+    async function viewDetails(itemId) {
+        try {
+            const res = await fetch(`/api/donate/${itemId}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!res.ok) throw new Error("Failed to load item details");
+            const item = await res.json();
+
+            // Store item for request
+            currentItemForRequest = item;
+
+            // Get donor info
+            const donorName = item.donor ? `${item.donor.firstName} ${item.donor.lastName || ''}` : 'Anonymous';
+            const donorEmail = item.donor ? item.donor.email : 'Not available';
+
+            // Get images
+            const images = item.imageUrls && item.imageUrls.length > 0
+                ? item.imageUrls
+                : (item.mainImageUrl ? [item.mainImageUrl] : (item.imageUrl ? [item.imageUrl] : []));
+
+            // Update modal content
+            document.getElementById('detailItemName').textContent = item.itemName;
+            document.getElementById('detailCategory').textContent = item.itemType;
+            document.getElementById('detailCondition').textContent = item.itemCondition;
+            document.getElementById('detailQuantity').textContent = item.quantity;
+            document.getElementById('detailAddress').textContent = item.pickupAddress;
+            document.getElementById('detailDate').textContent = new Date(item.createdAt).toLocaleDateString();
+            document.getElementById('detailDonorName').textContent = donorName;
+            document.getElementById('detailDonorEmail').textContent = donorEmail;
+
+            // Initialize carousel with images
+            initModalCarousel(images);
+
+            // Show modal
+            detailsModal.show();
+
+        } catch (err) {
+            console.error(err);
+            showNotification("Failed to load item details", "danger");
+        }
+    }
+
+    function requestFromDetails() {
+        if (!currentItemForRequest) return;
+
+        if (!token) {
+            showNotification("Please login to request items", "warning");
+            setTimeout(() => window.location.href = '/login', 1500);
+            return;
+        }
+
+        // Close details modal
+        detailsModal.hide();
+
+        // Clear any existing description and error
+        document.getElementById('requestDescription').value = '';
+        document.getElementById('descriptionError').style.display = 'none';
+
+        // Open request modal with the current item details
+        setTimeout(() => {
+            const donorName = currentItemForRequest.donor
+                ? `${currentItemForRequest.donor.firstName} ${currentItemForRequest.donor.lastName || ''}`
+                : 'Anonymous';
+
+            // Populate modal fields directly since we already have the data
+            document.getElementById('modalItemId').value = currentItemForRequest.id;
+            document.getElementById('modalItemName').textContent = currentItemForRequest.itemName;
+            document.getElementById('modalItemCategory').textContent = currentItemForRequest.itemType;
+            document.getElementById('modalItemCondition').textContent = currentItemForRequest.itemCondition;
+            document.getElementById('modalItemQuantity').textContent = currentItemForRequest.quantity;
+            document.getElementById('modalItemAddress').textContent = currentItemForRequest.pickupAddress || 'Not specified';
+            document.getElementById('modalDonorName').textContent = donorName;
+            document.getElementById('modalDonorEmail').textContent = currentItemForRequest.donor ? currentItemForRequest.donor.email : 'Not available';
+
+            // Set image preview
+            const firstImage = currentItemForRequest.imageUrls && currentItemForRequest.imageUrls.length > 0
+                ? currentItemForRequest.imageUrls[0]
+                : (currentItemForRequest.mainImageUrl || currentItemForRequest.imageUrl || 'https://via.placeholder.com/300x200?text=No+Image');
+
+            const imgElement = document.getElementById('modalItemImage');
+            if (imgElement) {
+                imgElement.src = firstImage;
+                imgElement.alt = currentItemForRequest.itemName;
+            }
+
+            requestModal.show();
+        }, 300); // Small delay to ensure modal transition completes
+    }
+
+    // Updated submitRequest function to include description validation and sending
+    async function submitRequest() {
+        const id = document.getElementById('modalItemId').value;
+        const description = document.getElementById('requestDescription').value.trim();
+        const btn = document.querySelector('#requestModal .modal-footer .btn-success');
+        const originalText = btn.innerHTML;
+        const errorElement = document.getElementById('descriptionError');
+
+        // Validate description
+        if (!description) {
+            errorElement.style.display = 'block';
+            btn.disabled = false;
+            return;
+        } else {
+            errorElement.style.display = 'none';
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Sending...';
+
+        try {
+            const res = await fetch('/api/donate/request', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    donationId: id,
+                    description: description  // This will be sent to backend
+                })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                showNotification("Request sent successfully! Admin will review it.", "success");
+                requestModal.hide();
+            } else {
+                showNotification(data.message || "Error sending request", "danger");
+            }
+        } catch (err) {
+            showNotification("Network error occurred", "danger");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+</script>
+</body>
+</html>
